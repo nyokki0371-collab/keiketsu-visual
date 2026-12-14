@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ビジュアル式経穴学習アプリ｜足の少陽胆経（頭部）</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="title-group">
+        <span class="meridian-badge">足の少陽胆経（GB）</span>
+        <h1>頭部 経穴ビジュアル学習</h1>
+      </div>
+      <div class="bulk-controls">
+        <button id="btn-show-all" class="btn btn-primary" type="button">すべての名称を表示</button>
+        <button id="btn-hide-all" class="btn btn-secondary" type="button">すべての名称を隠す</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-layout">
+    <!-- 左/上段：身体イラスト（SVG）エリア -->
+    <section class="illustration-section" aria-label="頭部経穴イラスト">
+      <div class="illustration-card">
+        <div class="illustration-header">
+          <p class="instruction-text">イラスト上の点（●）または下のカードをタップして確認できます</p>
+        </div>
+        <div class="svg-wrapper">
+          <svg id="head-svg" viewBox="0 0 600 500" role="img" aria-label="足の少陽胆経 頭部の経穴位置図">
+            <defs>
+              <!-- 清潔感のあるグラデーション -->
+              <linearGradient id="skin-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fffaf5" />
+                <stop offset="100%" stop-color="#fdf0e6" />
+              </linearGradient>
+              <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.12" />
+              </filter>
+            </defs>
+
+            <!-- 背景 -->
+            <rect width="600" height="500" fill="#f8fafc" rx="12" />
+
+            <!-- 頭部の輪郭（右向き横顔） -->
+            <g id="head-anatomy" stroke="#334155" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <!-- 頭部・顔面・頸部の輪郭 -->
+              <path d="M 160,470
+                       C 155,410 140,360 120,310
+                       C 90,240 95,150 150,95
+                       C 210,35 320,30 390,70
+                       C 435,95 455,140 462,185
+                       L 468,215
+                       L 495,260
+                       C 500,268 495,275 482,276
+                       L 470,277
+                       L 472,295
+                       L 465,305
+                       L 472,315
+                       L 462,325
+                       C 462,340 458,360 440,365
+                       C 415,372 395,368 380,375
+                       L 375,470" fill="url(#skin-grad)" />
+
+              <!-- 髪際（前頭髪際・側頭髪際・もみあげ） -->
+              <path d="M 415,105
+                       C 385,120 365,145 355,180
+                       L 325,255
+                       L 305,255
+                       L 305,215
+                       C 305,195 290,188 268,195" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" />
+
+              <!-- 目（右向き横顔の右目） -->
+              <path d="M 425,215 C 438,207 454,210 462,216 C 452,223 438,223 425,215 Z" fill="#ffffff" stroke="#334155" stroke-width="1.6" />
+              <circle cx="450" cy="215" r="4" fill="#334155" />
+              <!-- 眉毛 -->
+              <path d="M 420,198 C 435,190 455,192 465,198" stroke="#475569" stroke-width="2.2" />
+
+              <!-- 口（横顔） -->
+              <path d="M 465,305 L 448,306" stroke="#334155" stroke-width="1.5" />
+
+              <!-- 耳（耳介） -->
+              <path d="M 278,245
+                       C 262,215 228,225 228,265
+                       C 228,300 245,335 268,338
+                       C 282,340 288,325 285,310
+                       C 283,298 288,285 288,275" fill="#fdf0e6" stroke="#334155" stroke-width="1.8" />
+              <!-- 耳の内部の輪郭・耳珠・珠間切痕 -->
+              <path d="M 270,255 C 258,238 240,248 242,272 C 244,290 255,305 266,305" stroke="#64748b" stroke-width="1.3" />
+              <path d="M 282,275 C 276,278 276,292 283,296" stroke="#475569" stroke-width="1.5" />
+
+              <!-- 乳様突起の目安（耳の後下方） -->
+              <path d="M 225,315 C 215,328 212,345 222,352 C 232,356 238,342 235,325 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2" />
+
+              <!-- 頬骨弓・下顎骨関節突起の目安 -->
+              <path d="M 305,275 L 390,275" stroke="#94a3b8" stroke-width="3" stroke-dasharray="2 2" opacity="0.7" />
+              <text x="348" y="268" font-size="10" fill="#64748b" text-anchor="middle" stroke="none">頬骨弓</text>
+
+              <!-- 胸鎖乳突筋の目安 -->
+              <path d="M 225,355 L 275,470 M 238,352 L 295,470" stroke="#cbd5e1" stroke-width="1.4" />
+            </g>
+
+            <!-- 経穴を結ぶ補助線（頭維〜曲鬢、天衝〜完骨） -->
+            <g id="meridian-guides" fill="none" stroke-linecap="round">
+              <!-- 頭維(緑点)と曲鬢を結ぶ曲線 -->
+              <path d="M 390,115 Q 370,185 305,227" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="5 4" />
+              <!-- もみあげ後縁の垂線と耳尖の水平線（曲鬢の交点補助線） -->
+              <line x1="305" y1="205" x2="305" y2="255" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3 3" />
+              <line x1="245" y1="227" x2="325" y2="227" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3 3" />
+              <!-- 天衝と完骨を結ぶ（耳の輪郭に沿った）曲線 -->
+              <path d="M 250,185 Q 208,240 218,346" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 4" />
+            </g>
+
+            <!-- 参考点：頭維（緑の点） -->
+            <g id="ref-toui">
+              <circle cx="390" cy="115" r="5" fill="#10b981" stroke="#ffffff" stroke-width="1.5" />
+              <rect x="352" y="88" width="76" height="20" rx="4" fill="#ecfdf5" stroke="#10b981" stroke-width="1" />
+              <text x="390" y="102" font-size="11" font-weight="bold" fill="#065f46" text-anchor="middle">頭維（参考）</text>
+            </g>
+
+            <!-- 経穴の点（JSで動的に生成・制御） -->
+            <g id="acupoints-layer"></g>
+          </svg>
+        </div>
+
+        <!-- 選択中の経穴クイックプレビュー（イラスト直下） -->
+        <div id="active-preview" class="active-preview" aria-live="polite">
+          <p class="preview-placeholder">イラスト上の番号をタップすると、ここに詳細が表示されます。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右/下段：各経穴の吹き出し（所在・名称カード）リスト -->
+    <section class="cards-section" aria-label="経穴の所在と名称一覧">
+      <div id="cards-container" class="cards-grid">
+        <!-- JSで生成 -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>出典データ：data.js（足の少陽胆経 頭部 GB1〜GB12）</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
