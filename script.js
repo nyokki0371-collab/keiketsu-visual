@@ -129,11 +129,11 @@
       g.appendChild(badgeBg);
       g.appendChild(badgeText);
 
-      g.addEventListener("click", () => selectPoint(pt.code, true));
+      g.addEventListener("click", () => selectPoint(pt.code));
       g.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          selectPoint(pt.code, true);
+          selectPoint(pt.code);
         }
       });
 
@@ -185,7 +185,7 @@
 
       // カード自体をクリックしたらイラスト上の点もハイライト
       card.addEventListener("click", () => {
-        selectPoint(pt.code, false);
+        selectPoint(pt.code);
       });
 
       cardsContainer.appendChild(card);
@@ -195,7 +195,7 @@
   /**
    * 選択中の経穴をハイライト＆プレビュー更新
    */
-  function selectPoint(code, shouldScrollToCard) {
+  function selectPoint(code) {
     activeCode = code;
     const pt = pointsState.find((p) => p.code === code);
     if (!pt) return;
@@ -212,13 +212,6 @@
 
     // プレビュー更新
     renderActivePreview(pt);
-
-    if (shouldScrollToCard) {
-      const targetCard = document.getElementById(`card-${code}`);
-      if (targetCard) {
-        targetCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-    }
   }
 
   /**
