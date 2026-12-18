@@ -1,26 +1,12 @@
 /**
- * ビジュアル式経穴学習アプリ メインスクリプト
- * 対象：足の少陽胆経（頭部 GB1〜GB12）
+ * ビジュアル式経穴学習アプリ 共通メインスクリプト
+ * MERIDIAN_CONFIGS (meridians-config.js) と MERIDIANS (data.js) を組み合わせて描画します。
  */
 
 (function () {
   "use strict";
 
-  // 対象経穴のコードとSVG上の正確な座標・番号バッジのオフセット
-  const TARGET_POINTS_META = [
-    { code: "GB1",  num: 1,  x: 408, y: 215, badgeDx: 0,   badgeDy: -20 }, // 瞳子髎
-    { code: "GB2",  num: 2,  x: 275, y: 300, badgeDx: 20,  badgeDy: 14  }, // 聴会
-    { code: "GB3",  num: 3,  x: 348, y: 268, badgeDx: 0,   badgeDy: 20  }, // 上関
-    { code: "GB4",  num: 4,  x: 380, y: 142, badgeDx: 22,  badgeDy: -6  }, // 頷厭
-    { code: "GB5",  num: 5,  x: 363, y: 170, badgeDx: 22,  badgeDy: 0   }, // 懸顱
-    { code: "GB6",  num: 6,  x: 342, y: 194, badgeDx: 22,  badgeDy: 6   }, // 懸釐
-    { code: "GB7",  num: 7,  x: 305, y: 227, badgeDx: 0,   badgeDy: -20 }, // 曲鬢
-    { code: "GB8",  num: 8,  x: 262, y: 185, badgeDx: 10,  badgeDy: -20 }, // 率谷
-    { code: "GB9",  num: 9,  x: 242, y: 185, badgeDx: -14, badgeDy: -20 }, // 天衝
-    { code: "GB10", num: 10, x: 223, y: 235, badgeDx: -22, badgeDy: -4  }, // 浮白
-    { code: "GB11", num: 11, x: 216, y: 288, badgeDx: -22, badgeDy: 0   }, // 頭竅陰
-    { code: "GB12", num: 12, x: 218, y: 346, badgeDx: -22, badgeDy: 8   }  // 完骨
-  ];
+  const SVG_NS = "http://www.w3.org/2000/svg";
 
   /**
    * 所在の文章から括弧記号のみを削除する（中身はすべて残す）
@@ -31,56 +17,212 @@
     return raw.replace(/[()\[\]（）［］]/g, "");
   }
 
-  // data.js から足の少陽胆経（GB）を取得
-  const gbMeridian = typeof MERIDIANS !== "undefined"
-    ? MERIDIANS.find((m) => m.id === "GB")
-    : null;
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
 
-  if (!gbMeridian) {
-    console.error("data.js から足の少陽胆経（GB）のデータが読み込めませんでした。");
+  // データ確認
+  if (typeof MERIDIANS === "undefined" || typeof MERIDIAN_CONFIGS === "undefined") {
+    console.error("data.js または meridians-config.js が読み込まれていません。");
     return;
   }
 
-  // 対象経穴データを結合して管理
-  const pointsState = TARGET_POINTS_META.map((meta) => {
-    const dataPoint = gbMeridian.points.find((p) => p.code === meta.code);
-    if (!dataPoint) {
-      console.warn(`経穴 ${meta.code} が data.js に見つかりません。`);
-      return null;
-    }
-    return {
-      code: dataPoint.code,
-      num: meta.num,
-      name: dataPoint.name, // 正式名称はdata.jsの記載をそのまま使用
-      location: formatLocation(dataPoint.locationRaw),
-      x: meta.x,
-      y: meta.y,
-      badgeDx: meta.badgeDx,
-      badgeDy: meta.badgeDy,
-      revealed: false // 初期状態はすべて非表示
-    };
-  }).filter(Boolean);
-
+  // 現在の状態管理
+  let currentMeridianId = "GB";
+  let currentRegionId = null;
   let activeCode = null;
+  const revealedMap = {}; // { [code]: boolean } 初期状態はすべて未定義(false)
 
   // DOM要素
-  const acupointsLayer = document.getElementById("acupoints-layer");
+  const headSvg = document.getElementById("head-svg");
+  const regionNav = document.getElementById("region-nav");
+  const regionTabsContainer = document.getElementById("region-tabs");
+  const mainLayout = document.getElementById("main-layout");
+  const underDevView = document.getElementById("under-development-view");
+  const underDevTitle = document.getElementById("under-dev-title");
+  const btnBackToGb = document.getElementById("btn-back-to-gb");
+  const bulkControls = document.getElementById("bulk-controls");
   const cardsContainer = document.getElementById("cards-container");
   const activePreview = document.getElementById("active-preview");
   const btnShowAll = document.getElementById("btn-show-all");
   const btnHideAll = document.getElementById("btn-hide-all");
-
-  const SVG_NS = "http://www.w3.org/2000/svg";
+  const meridianBadge = document.getElementById("meridian-badge");
+  const meridianSwitcher = document.getElementById("meridian-switcher");
+  const meridianMenuBtn = document.getElementById("meridian-menu-btn");
+  const meridianDropdown = document.getElementById("meridian-dropdown");
+  const meridianCloseBtn = document.getElementById("meridian-close-btn");
+  const meridianList = document.getElementById("meridian-list");
 
   /**
-   * SVG上に経穴の点と番号バッジを描画
+   * 経脈が開発完了しているか判定（MERIDIAN_CONFIGS に登録済みか）
    */
-  function renderSvgPoints() {
-    acupointsLayer.innerHTML = "";
+  function isMeridianReady(meridianId) {
+    const cfg = MERIDIAN_CONFIGS[meridianId];
+    return Boolean(cfg && Array.isArray(cfg.regions) && cfg.regions.length > 0);
+  }
 
-    pointsState.forEach((pt) => {
+  // プルダウンメニューの固定表示順
+  const MERIDIAN_DISPLAY_ORDER = [
+    { id: "GV", label: "督脈" },
+    { id: "CV", label: "任脈" },
+    { id: "LU", label: "手の太陰肺経" },
+    { id: "LI", label: "手の陽明大腸経" },
+    { id: "ST", label: "足の陽明胃経" },
+    { id: "SP", label: "足の太陰脾経" },
+    { id: "HT", label: "手の少陰心経" },
+    { id: "SI", label: "手の太陽小腸経" },
+    { id: "BL", label: "足の太陽膀胱経" },
+    { id: "KI", label: "足の少陰腎経" },
+    { id: "PC", label: "手の厥陰心包経" },
+    { id: "TE", label: "手の少陽三焦経" },
+    { id: "GB", label: "足の少陽胆経" }
+  ];
+
+  /**
+   * 経脈切り替えメニュー（指定順の13経脈）を描画
+   */
+  function renderMeridianMenu() {
+    meridianList.innerHTML = "";
+    MERIDIAN_DISPLAY_ORDER.forEach((item) => {
+      const m = MERIDIANS.find((x) => x.id === item.id);
+      if (!m) return;
+
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      const ready = isMeridianReady(m.id);
+      const selected = m.id === currentMeridianId;
+
+      btn.type = "button";
+      btn.className = `meridian-item-btn ${selected ? "is-selected" : ""}`;
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", selected ? "true" : "false");
+      btn.innerHTML = `
+        <span>${escapeHtml(item.label)}</span>
+        <span class="meridian-status-tag ${ready ? "is-ready" : "is-dev"}">
+          ${ready ? "公開中" : "開発中"}
+        </span>
+      `;
+
+      btn.addEventListener("click", () => {
+        selectMeridian(m.id);
+        closeMeridianMenu();
+      });
+
+      li.appendChild(btn);
+      meridianList.appendChild(li);
+    });
+  }
+
+  function openMeridianMenu() {
+    meridianDropdown.hidden = false;
+    meridianMenuBtn.setAttribute("aria-expanded", "true");
+  }
+
+  function closeMeridianMenu() {
+    meridianDropdown.hidden = true;
+    meridianMenuBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function toggleMeridianMenu() {
+    if (meridianDropdown.hidden) {
+      openMeridianMenu();
+    } else {
+      closeMeridianMenu();
+    }
+  }
+
+  /**
+   * 経脈を切り替え
+   */
+  function selectMeridian(meridianId) {
+    if (currentMeridianId === meridianId) return;
+    currentMeridianId = meridianId;
+    currentRegionId = null;
+    activeCode = null;
+    renderAll();
+  }
+
+  /**
+   * 現在の経脈設定とdata.jsの経脈データを取得
+   */
+  function getCurrentMeridian() {
+    const config = MERIDIAN_CONFIGS[currentMeridianId];
+    const data = MERIDIANS.find((m) => m.id === currentMeridianId);
+    return { config, data };
+  }
+
+  /**
+   * 現在の部位設定を取得
+   */
+  function getCurrentRegion(config) {
+    if (!config || !config.regions.length) return null;
+    return config.regions.find((r) => r.id === currentRegionId) || config.regions[0];
+  }
+
+  /**
+   * 現在の部位に属する経穴リストを構築
+   */
+  function getRegionPoints(region, meridianData) {
+    if (!region || !meridianData) return [];
+    return region.points
+      .map((meta) => {
+        const dataPoint = meridianData.points.find((p) => p.code === meta.code);
+        if (!dataPoint) {
+          console.warn(`経穴 ${meta.code} が data.js に見つかりません。`);
+          return null;
+        }
+        return {
+          code: dataPoint.code,
+          num: meta.num,
+          name: dataPoint.name,
+          location: formatLocation(dataPoint.locationRaw),
+          x: meta.x,
+          y: meta.y,
+          badgeDx: meta.badgeDx,
+          badgeDy: meta.badgeDy
+        };
+      })
+      .filter(Boolean);
+  }
+
+  /**
+   * 部位切り替えタブを描画
+   */
+  function renderRegionTabs(config) {
+    regionTabsContainer.innerHTML = "";
+    config.regions.forEach((region) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `region-tab ${region.id === currentRegionId ? "is-active" : ""}`;
+      btn.textContent = region.title;
+      btn.addEventListener("click", () => {
+        if (currentRegionId === region.id) return;
+        currentRegionId = region.id;
+        activeCode = null;
+        renderAll();
+      });
+      regionTabsContainer.appendChild(btn);
+    });
+  }
+
+  /**
+   * SVGイラストと経穴の点を描画
+   */
+  function renderSvg(region, points) {
+    headSvg.setAttribute("viewBox", region.viewBox);
+    headSvg.innerHTML = region.svgMarkup;
+
+    const acupointsLayer = document.createElementNS(SVG_NS, "g");
+    acupointsLayer.setAttribute("id", "acupoints-layer");
+
+    points.forEach((pt) => {
       const g = document.createElementNS(SVG_NS, "g");
-      g.setAttribute("class", "acupoint-group");
+      g.setAttribute("class", `acupoint-group ${activeCode === pt.code ? "is-active" : ""}`);
       g.setAttribute("data-code", pt.code);
       g.setAttribute("tabindex", "0");
       g.setAttribute("role", "button");
@@ -129,6 +271,7 @@
       g.appendChild(badgeBg);
       g.appendChild(badgeText);
 
+      // 経穴の点をクリック・タップしても問題カードへ遷移しない
       g.addEventListener("click", () => selectPoint(pt.code));
       g.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -139,17 +282,20 @@
 
       acupointsLayer.appendChild(g);
     });
+
+    headSvg.appendChild(acupointsLayer);
   }
 
   /**
    * カード一覧を描画
    */
-  function renderCards() {
+  function renderCards(points) {
     cardsContainer.innerHTML = "";
 
-    pointsState.forEach((pt) => {
+    points.forEach((pt) => {
+      const isRevealed = Boolean(revealedMap[pt.code]);
       const card = document.createElement("article");
-      card.className = "point-card";
+      card.className = `point-card ${activeCode === pt.code ? "is-active" : ""}`;
       card.id = `card-${pt.code}`;
       card.setAttribute("data-code", pt.code);
 
@@ -164,26 +310,24 @@
         <div class="name-area">
           <p class="section-label">経穴名</p>
           <div class="name-display" id="name-${pt.code}">
-            ${pt.revealed
+            ${isRevealed
               ? escapeHtml(pt.name)
               : '<span class="name-hidden-placeholder">？？？？</span>'}
           </div>
           <button type="button"
-                  class="btn btn-toggle-name ${pt.revealed ? "is-revealed" : ""}"
+                  class="btn btn-toggle-name ${isRevealed ? "is-revealed" : ""}"
                   data-code="${pt.code}">
-            ${pt.revealed ? "名称を隠す" : "名称を表示する"}
+            ${isRevealed ? "名称を隠す" : "名称を表示する"}
           </button>
         </div>
       `;
 
-      // カード内の表示/非表示ボタン
       const toggleBtn = card.querySelector(".btn-toggle-name");
       toggleBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         togglePointName(pt.code);
       });
 
-      // カード自体をクリックしたらイラスト上の点もハイライト
       card.addEventListener("click", () => {
         selectPoint(pt.code);
       });
@@ -193,24 +337,24 @@
   }
 
   /**
-   * 選択中の経穴をハイライト＆プレビュー更新
+   * 選択中の経穴をハイライト＆プレビュー更新（カードへ遷移しない）
    */
   function selectPoint(code) {
     activeCode = code;
-    const pt = pointsState.find((p) => p.code === code);
+    const { config, data } = getCurrentMeridian();
+    const region = getCurrentRegion(config);
+    const points = getRegionPoints(region, data);
+    const pt = points.find((p) => p.code === code);
     if (!pt) return;
 
-    // SVG側のハイライト更新
     document.querySelectorAll(".acupoint-group").forEach((el) => {
       el.classList.toggle("is-active", el.getAttribute("data-code") === code);
     });
 
-    // カード側のハイライト更新
     document.querySelectorAll(".point-card").forEach((el) => {
       el.classList.toggle("is-active", el.getAttribute("data-code") === code);
     });
 
-    // プレビュー更新
     renderActivePreview(pt);
   }
 
@@ -224,16 +368,17 @@
       return;
     }
 
+    const isRevealed = Boolean(revealedMap[pt.code]);
     activePreview.innerHTML = `
       <div class="card-top" style="margin-bottom:6px;">
         <span class="point-number">● ${pt.num}番</span>
         <strong style="font-size:1.05rem; color:var(--primary);">
-          ${pt.revealed ? escapeHtml(pt.name) : "（名称非表示）"}
+          ${isRevealed ? escapeHtml(pt.name) : "（名称非表示）"}
         </strong>
       </div>
       <p class="location-text" style="font-size:0.9rem; margin-bottom:8px;">${escapeHtml(pt.location)}</p>
-      <button type="button" class="btn btn-toggle-name ${pt.revealed ? "is-revealed" : ""}" id="preview-toggle-btn">
-        ${pt.revealed ? "名称を隠す" : "名称を表示する"}
+      <button type="button" class="btn btn-toggle-name ${isRevealed ? "is-revealed" : ""}" id="preview-toggle-btn">
+        ${isRevealed ? "名称を隠す" : "名称を表示する"}
       </button>
     `;
 
@@ -245,60 +390,124 @@
    * 個別の経穴名の表示/非表示を切り替え
    */
   function togglePointName(code) {
-    const pt = pointsState.find((p) => p.code === code);
-    if (!pt) return;
-
-    pt.revealed = !pt.revealed;
-    updatePointDisplay(pt);
+    revealedMap[code] = !revealedMap[code];
+    updatePointDisplay(code);
   }
 
   /**
-   * すべての経穴名を一括表示・一括非表示
+   * 現在表示中の部位の経穴名を一括表示・一括非表示
    */
   function setAllRevealed(revealed) {
-    pointsState.forEach((pt) => {
-      pt.revealed = revealed;
-      updatePointDisplay(pt);
+    const { config, data } = getCurrentMeridian();
+    const region = getCurrentRegion(config);
+    const points = getRegionPoints(region, data);
+    points.forEach((pt) => {
+      revealedMap[pt.code] = revealed;
+      updatePointDisplay(pt.code);
     });
   }
 
   /**
    * 指定した経穴の表示（カード＆プレビュー）を更新
    */
-  function updatePointDisplay(pt) {
-    const nameEl = document.getElementById(`name-${pt.code}`);
-    const cardEl = document.getElementById(`card-${pt.code}`);
+  function updatePointDisplay(code) {
+    const { config, data } = getCurrentMeridian();
+    const region = getCurrentRegion(config);
+    const points = getRegionPoints(region, data);
+    const pt = points.find((p) => p.code === code);
+    if (!pt) return;
+
+    const isRevealed = Boolean(revealedMap[code]);
+    const nameEl = document.getElementById(`name-${code}`);
+    const cardEl = document.getElementById(`card-${code}`);
+
     if (nameEl && cardEl) {
-      nameEl.innerHTML = pt.revealed
+      nameEl.innerHTML = isRevealed
         ? escapeHtml(pt.name)
         : '<span class="name-hidden-placeholder">？？？？</span>';
 
       const btn = cardEl.querySelector(".btn-toggle-name");
       if (btn) {
-        btn.textContent = pt.revealed ? "名称を隠す" : "名称を表示する";
-        btn.classList.toggle("is-revealed", pt.revealed);
+        btn.textContent = isRevealed ? "名称を隠す" : "名称を表示する";
+        btn.classList.toggle("is-revealed", isRevealed);
       }
     }
 
-    if (activeCode === pt.code) {
+    if (activeCode === code) {
       renderActivePreview(pt);
     }
   }
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+  /**
+   * 画面全体を再描画
+   */
+  function renderAll() {
+    const { config, data } = getCurrentMeridian();
+    if (!data) return;
+
+    meridianBadge.textContent = `${data.name}（${data.shortName}）`;
+    renderMeridianMenu();
+
+    // 開発中の経脈の場合
+    if (!isMeridianReady(data.id)) {
+      regionNav.hidden = true;
+      mainLayout.hidden = true;
+      bulkControls.hidden = true;
+      underDevView.hidden = false;
+      underDevTitle.textContent = data.name;
+      return;
+    }
+
+    // 開発完了の経脈の場合
+    underDevView.hidden = true;
+    regionNav.hidden = false;
+    mainLayout.hidden = false;
+    bulkControls.hidden = false;
+
+    if (!currentRegionId) {
+      currentRegionId = config.regions[0].id;
+    }
+
+    const region = getCurrentRegion(config);
+    const points = getRegionPoints(region, data);
+
+    renderRegionTabs(config);
+    renderSvg(region, points);
+    renderCards(points);
+    renderActivePreview(null);
   }
+
+  // メニュー開閉イベント
+  meridianMenuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleMeridianMenu();
+  });
+
+  meridianCloseBtn.addEventListener("click", () => {
+    closeMeridianMenu();
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!meridianDropdown.hidden && !meridianSwitcher.contains(e.target)) {
+      closeMeridianMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !meridianDropdown.hidden) {
+      closeMeridianMenu();
+      meridianMenuBtn.focus();
+    }
+  });
+
+  btnBackToGb.addEventListener("click", () => {
+    selectMeridian("GB");
+  });
 
   // 一括操作ボタン
   btnShowAll.addEventListener("click", () => setAllRevealed(true));
   btnHideAll.addEventListener("click", () => setAllRevealed(false));
 
   // 初期描画
-  renderSvgPoints();
-  renderCards();
+  renderAll();
 })();
