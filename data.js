@@ -2931,6 +2931,81 @@ const MERIDIANS = [
         guyu: "井穴"
       }
     ]
+  },
+  // ==========================================
+  // 14. 足の厥陰肝経（LR）
+  // ==========================================
+  {
+    id: "LR",
+    name: "足の厥陰肝経",
+    shortName: "LR",
+    totalCount: 14,
+    points: [
+      {
+        code: "LR1",
+        name: "大敦",
+        yomi: "たいとん",
+        locationRaw: "足の第(1)指、末節骨[外]側。",
+        kaname5: "",
+        guyu: "井穴"
+      },
+      {
+        code: "LR2",
+        name: "行間",
+        yomi: "こうかん",
+        locationRaw: "足背、第(1)・第(2)指間、(みずかき)の[近]位、赤白肉際。",
+        kaname5: "",
+        guyu: "滎穴"
+      },
+      {
+        code: "LR3",
+        name: "太衝",
+        yomi: "たいしょう",
+        locationRaw: "足背、第(1)・第(2中足骨)間、中足骨底接合部[遠]位の陥凹部、(足背動脈)拍動部。",
+        kaname5: "原穴",
+        guyu: "兪穴"
+      },
+      {
+        code: "LR4",
+        name: "中封",
+        yomi: "ちゅうほう",
+        locationRaw: "足関節前内側、(前脛骨筋腱)[内]側の陥凹部、(内果尖)の[前]方。",
+        kaname5: "",
+        guyu: "経穴"
+      },
+      {
+        code: "LR5",
+        name: "蠡溝",
+        yomi: "れいこう",
+        locationRaw: "下腿内側、(脛骨内側面)の中央、(内果尖)の上方(5寸)。",
+        kaname5: "絡穴",
+        guyu: ""
+      },
+      {
+        code: "LR6",
+        name: "中都",
+        yomi: "ちゅうと",
+        locationRaw: "下腿内側、(脛骨内側面)の中央、(内果尖)の上方(7寸)。",
+        kaname5: "郄穴",
+        guyu: ""
+      },
+      {
+        code: "LR7",
+        name: "膝関",
+        yomi: "しつかん",
+        locationRaw: "下腿内側、(脛骨内側顆)の[下]方、(陰陵泉)の[後]方(1寸)。",
+        kaname5: "",
+        guyu: ""
+      },
+      {
+        code: "LR8",
+        name: "曲泉",
+        yomi: "きょくせん",
+        locationRaw: "膝内側、(半腱・半膜様筋腱)[内]側の陥凹部、(膝窩横紋)の[内]側端。",
+        kaname5: "",
+        guyu: "合穴"
+      }
+    ]
   }
 ];
 

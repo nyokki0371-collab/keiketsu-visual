@@ -80,7 +80,8 @@
     { id: "KI", label: "足の少陰腎経" },
     { id: "PC", label: "手の厥陰心包経" },
     { id: "TE", label: "手の少陽三焦経" },
-    { id: "GB", label: "足の少陽胆経" }
+    { id: "GB", label: "足の少陽胆経" },
+    { id: "LR", label: "足の厥陰肝経" }
   ];
 
   /**
