@@ -1320,5 +1320,232 @@ const MERIDIAN_CONFIGS = {
         ]
       }
     ]
+  },
+
+  // ============================================================
+  // 足の太陽膀胱経（下肢後面・足部外側面：BL36〜40, BL55〜67）
+  // ============================================================
+  BL: {
+    id: "BL",
+    name: "足の太陽膀胱経",
+    shortName: "BL",
+    regions: [
+      // ----------------------------------------------------------
+      // 1. 下肢後面（BL36〜40, BL55〜61）
+      // ----------------------------------------------------------
+      {
+        id: "bl-leg",
+        title: "1. 下肢後面（BL36〜40, 55〜61）",
+        viewBox: "0 0 600 600",
+        svgMarkup: `
+          <defs>
+            <linearGradient id="skin-grad-bl1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fffaf5" />
+              <stop offset="100%" stop-color="#fdf0e6" />
+            </linearGradient>
+          </defs>
+          <rect width="600" height="600" fill="#f8fafc" rx="12" />
+
+          <!-- 右下肢後面（殿溝〜大腿〜膝窩〜下腿〜踵部） -->
+          <g stroke="#334155" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 225,25 C 210,55 210,95 225,120
+                     L 232,205 L 242,285 L 238,365 L 265,465
+                     L 270,520 C 266,540 272,562 292,562
+                     C 312,562 325,545 330,535 L 352,535
+                     C 356,522 342,510 330,505 L 332,445
+                     L 348,355 L 345,285 L 355,195 L 365,95 L 365,25" fill="url(#skin-grad-bl1)" />
+
+            <!-- 殿溝・膝窩横紋・外果 -->
+            <path d="M 225,120 Q 275,128 315,115" stroke="#475569" stroke-width="1.6" />
+            <line x1="242" y1="285" x2="345" y2="285" stroke="#64748b" stroke-width="1.4" />
+            <circle cx="318" cy="520" r="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4" />
+          </g>
+
+          <!-- 寸尺・補助線 -->
+          <g fill="none" stroke-linecap="round">
+            <line x1="225" y1="120" x2="465" y2="120" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3" />
+            <text x="470" y="124" font-size="10" fill="#475569">殿溝</text>
+
+            <line x1="242" y1="285" x2="465" y2="285" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3" />
+            <text x="470" y="289" font-size="10" fill="#475569">膝窩</text>
+
+            <line x1="270" y1="520" x2="465" y2="520" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3" />
+            <text x="470" y="524" font-size="10" fill="#475569">外果尖</text>
+
+            <!-- 14寸（殿溝〜膝窩） -->
+            <line x1="415" y1="120" x2="415" y2="285" stroke="#475569" stroke-width="1.2" />
+            <text x="422" y="206" font-size="10" font-weight="bold" fill="#334155">14寸</text>
+
+            <!-- 16寸（膝窩〜外果尖） -->
+            <line x1="445" y1="285" x2="445" y2="520" stroke="#475569" stroke-width="1.2" />
+            <text x="452" y="406" font-size="10" font-weight="bold" fill="#334155">16寸</text>
+
+            <!-- 経脈走行線 -->
+            <path d="M 270,120 L 270,185 L 285,285 L 285,315 L 285,358 L 285,398 L 302,428 L 302,478 L 295,520 L 292,548" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="4 4" />
+            <path d="M 325,268 L 325,285" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="4 4" />
+          </g>
+        `,
+        points: [
+          { code: "BL36", num: 36, x: 270, y: 120, badgeDx: -24, badgeDy: 0   }, // 承扶
+          { code: "BL37", num: 37, x: 270, y: 185, badgeDx: -24, badgeDy: 0   }, // 殷門
+          { code: "BL38", num: 38, x: 325, y: 268, badgeDx: 24,  badgeDy: -6  }, // 浮郄
+          { code: "BL39", num: 39, x: 325, y: 285, badgeDx: 24,  badgeDy: 8   }, // 委陽
+          { code: "BL40", num: 40, x: 285, y: 285, badgeDx: -24, badgeDy: 0   }, // 委中
+          { code: "BL55", num: 55, x: 285, y: 315, badgeDx: -24, badgeDy: 0   }, // 合陽
+          { code: "BL56", num: 56, x: 285, y: 358, badgeDx: -24, badgeDy: 0   }, // 承筋
+          { code: "BL57", num: 57, x: 285, y: 398, badgeDx: -24, badgeDy: 0   }, // 承山
+          { code: "BL58", num: 58, x: 302, y: 428, badgeDx: 24,  badgeDy: 0   }, // 飛揚
+          { code: "BL59", num: 59, x: 302, y: 478, badgeDx: 24,  badgeDy: 0   }, // 跗陽
+          { code: "BL60", num: 60, x: 295, y: 520, badgeDx: -24, badgeDy: 0   }, // 崑崙
+          { code: "BL61", num: 61, x: 292, y: 548, badgeDx: -24, badgeDy: 6   }  // 僕参
+        ]
+      },
+
+      // ----------------------------------------------------------
+      // 2. 足部外側面（BL60〜BL67）
+      // ----------------------------------------------------------
+      {
+        id: "bl-foot",
+        title: "2. 足部外側面（BL60〜67）",
+        viewBox: "0 0 600 440",
+        svgMarkup: `
+          <defs>
+            <linearGradient id="skin-grad-bl2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fffaf5" />
+              <stop offset="100%" stop-color="#fdf0e6" />
+            </linearGradient>
+          </defs>
+          <rect width="600" height="440" fill="#f8fafc" rx="12" />
+
+          <!-- 足部外側面輪郭（左：踵、右：足趾） -->
+          <g stroke="#334155" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 115,50 L 115,175 C 95,215 95,265 112,295
+                     C 135,325 185,325 245,318 C 315,310 385,332 455,342
+                     C 482,345 495,332 485,318 C 468,298 415,275 355,255
+                     C 295,235 240,195 220,155 L 220,50" fill="url(#skin-grad-bl2)" />
+          </g>
+
+          <!-- 骨格描写（外果・踵骨・立方骨・小指の中手骨/基節骨/中節骨/末節骨） -->
+          <g stroke="#475569" stroke-width="1.6" fill="#f1f5f9" stroke-linecap="round" stroke-linejoin="round">
+            <!-- 1. 外果 -->
+            <path d="M 155,85 L 155,155 C 155,175 168,188 185,188 C 202,188 212,174 212,155 L 212,85" fill="#e2e8f0" />
+            <!-- 2. 踵骨 -->
+            <path d="M 115,215 C 108,245 118,288 152,298 C 192,308 232,292 242,262 C 248,235 232,202 202,198 C 172,194 126,195 115,215 Z" />
+            <!-- 3. 立方骨 -->
+            <path d="M 248,225 C 242,245 245,272 262,278 C 278,282 292,266 290,242 C 288,222 256,214 248,225 Z" />
+            <!-- 4. 小指の中手骨（第5中足骨） -->
+            <path d="M 294,268 C 292,278 302,286 318,290 C 338,295 362,300 374,300 C 380,300 382,288 372,284 C 352,276 318,266 294,268 Z" />
+            <!-- 5. 小指の基節骨 -->
+            <path d="M 384,292 C 384,300 392,306 406,308 C 414,308 418,298 410,292 C 402,288 388,288 384,292 Z" />
+            <!-- 6. 小指の中節骨 -->
+            <path d="M 420,300 C 420,306 426,312 438,314 C 444,314 446,306 440,300 C 434,296 422,296 420,300 Z" />
+            <!-- 7. 小指の末節骨 -->
+            <path d="M 448,308 C 448,314 454,320 468,322 C 474,322 476,314 470,308 C 464,304 450,304 448,308 Z" />
+          </g>
+
+          <!-- 骨名称と指示線 -->
+          <g stroke="#64748b" stroke-width="1" fill="none">
+            <line x1="185" y1="135" x2="258" y2="112" />
+            <text x="262" y="116" font-size="10" font-weight="bold" fill="#334155" text-anchor="start" stroke="none">外果</text>
+
+            <line x1="175" y1="248" x2="175" y2="355" />
+            <text x="175" y="368" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle" stroke="none">踵骨</text>
+
+            <line x1="268" y1="245" x2="285" y2="175" />
+            <text x="288" y="172" font-size="10" font-weight="bold" fill="#334155" text-anchor="start" stroke="none">立方骨</text>
+
+            <line x1="335" y1="280" x2="365" y2="215" />
+            <text x="368" y="212" font-size="10" font-weight="bold" fill="#334155" text-anchor="start" stroke="none">小指の中手骨</text>
+
+            <line x1="398" y1="296" x2="425" y2="245" />
+            <text x="428" y="242" font-size="10" font-weight="bold" fill="#334155" text-anchor="start" stroke="none">小指の基節骨</text>
+
+            <line x1="432" y1="306" x2="455" y2="270" />
+            <text x="458" y="268" font-size="10" font-weight="bold" fill="#334155" text-anchor="start" stroke="none">小指の中節骨</text>
+
+            <line x1="462" y1="314" x2="485" y2="294" />
+            <text x="488" y="294" font-size="10" font-weight="bold" fill="#334155" text-anchor="start" stroke="none">小指の末節骨</text>
+
+            <!-- 経脈走行線 -->
+            <path d="M 132,175 L 135,272 L 185,193 L 272,288 L 312,280 L 370,294 L 388,300 L 468,326" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="4 4" />
+          </g>
+        `,
+        points: [
+          { code: "BL60", num: 60, x: 132, y: 175, badgeDx: -22, badgeDy: -6  }, // 崑崙
+          { code: "BL61", num: 61, x: 135, y: 272, badgeDx: -22, badgeDy: 6   }, // 僕参
+          { code: "BL62", num: 62, x: 185, y: 193, badgeDx: 22,  badgeDy: -10 }, // 申脈（外果と踵骨の間）
+          { code: "BL63", num: 63, x: 272, y: 288, badgeDx: -10, badgeDy: 22  }, // 金門
+          { code: "BL64", num: 64, x: 312, y: 280, badgeDx: -4,  badgeDy: 24  }, // 京骨（中手骨上の左端より）
+          { code: "BL65", num: 65, x: 370, y: 294, badgeDx: 0,   badgeDy: 24  }, // 束骨（中手骨上の右端）
+          { code: "BL66", num: 66, x: 388, y: 300, badgeDx: 6,   badgeDy: 24  }, // 足通谷（基節骨上の左端）
+          { code: "BL67", num: 67, x: 468, y: 326, badgeDx: 18,  badgeDy: 18  }  // 至陰
+        ]
+      }
+    ]
+  },
+
+  // ============================================================
+  // 足の少陰腎経（下腿部：KI7〜KI10）
+  // ============================================================
+  KI: {
+    id: "KI",
+    name: "足の少陰腎経",
+    shortName: "KI",
+    regions: [
+      {
+        id: "ki-leg",
+        title: "下腿部（KI7〜10）",
+        viewBox: "0 0 600 580",
+        svgMarkup: `
+          <defs>
+            <linearGradient id="skin-grad-ki" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fffaf5" />
+              <stop offset="100%" stop-color="#fdf0e6" />
+            </linearGradient>
+          </defs>
+          <rect width="600" height="580" fill="#f8fafc" rx="12" />
+
+          <!-- 下腿内側面（足先が左向き） -->
+          <g stroke="#334155" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 235,30 C 240,65 250,95 252,135 C 254,195 255,280 250,360
+                     C 246,415 242,455 215,485 C 190,505 162,515 155,528
+                     C 152,538 168,544 195,542 C 235,538 285,538 318,528
+                     C 338,522 342,502 332,482 C 318,455 322,400 335,335
+                     C 350,260 362,190 362,125 C 362,85 368,55 372,30" fill="url(#skin-grad-ki)" />
+          </g>
+
+          <!-- 大腿骨・脛骨 -->
+          <g stroke="#475569" stroke-width="1.6" fill="#f1f5f9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 272,35 L 274,72 C 274,84 282,92 296,92 C 312,92 322,84 322,72 L 322,35" />
+            <path d="M 270,104 C 266,112 272,128 280,145 L 284,455 C 284,475 288,492 296,492 C 304,492 308,478 308,460 L 304,145 C 312,128 322,114 318,104 C 312,98 276,98 270,104 Z" />
+          </g>
+
+          <!-- 寸尺・解剖学的目印 -->
+          <g fill="none" stroke-linecap="round">
+            <line x1="308" y1="138" x2="395" y2="138" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3" />
+            <text x="400" y="142" font-size="10" font-weight="bold" fill="#475569">脛骨内側顆</text>
+
+            <line x1="235" y1="480" x2="395" y2="480" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3" />
+            <text x="400" y="484" font-size="10" font-weight="bold" fill="#475569">内果尖</text>
+
+            <!-- 13寸（内果尖〜脛骨内側顆下縁） -->
+            <line x1="168" y1="138" x2="168" y2="480" stroke="#475569" stroke-width="1.4" />
+            <line x1="162" y1="138" x2="174" y2="138" stroke="#475569" stroke-width="1.4" />
+            <line x1="162" y1="480" x2="174" y2="480" stroke="#475569" stroke-width="1.4" />
+            <text x="158" y="314" font-size="11" font-weight="bold" fill="#334155" text-anchor="end">13寸</text>
+
+            <!-- 高さ補助線（上方2寸・上方5寸） -->
+            <line x1="168" y1="428" x2="355" y2="428" stroke="#0284c7" stroke-width="1" stroke-dasharray="3 3" />
+            <line x1="168" y1="348" x2="355" y2="348" stroke="#0284c7" stroke-width="1" stroke-dasharray="3 3" />
+          </g>
+        `,
+        points: [
+          { code: "KI7",  num: 7,  x: 312, y: 428, badgeDx: 22,  badgeDy: 10  }, // 復溜（アキレス腱前縁、上方2寸）
+          { code: "KI8",  num: 8,  x: 298, y: 428, badgeDx: -22, badgeDy: -10 }, // 交信（脛骨内縁後方、上方2寸）
+          { code: "KI9",  num: 9,  x: 312, y: 348, badgeDx: 24,  badgeDy: 0   }, // 築賓（ヒラメ筋とアキレス腱の間、上方5寸）
+          { code: "KI10", num: 10, x: 348, y: 98,  badgeDx: 24,  badgeDy: 0   }  // 陰谷（半腱様筋腱外縁、膝窩横紋上・大腿骨と脛骨の間）
+        ]
+      }
+    ]
   }
 };
